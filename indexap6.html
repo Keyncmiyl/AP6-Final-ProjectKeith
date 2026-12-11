@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Academy - JavaScript Interactive Learning Module (AP6)</title>
+<style>
+  :root {
+    --navy: #0a2342;
+    --navy-soft: #16355f;
+    --gold: #d4af37;
+    --page: #eef2f5;
+    --card: #ffffff;
+    --ink: #1f2a37;
+    --muted: #5b6776;
+    --line: #dde3ea;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 28px 24px;
+    border-bottom: 4px solid var(--gold);
+    text-align: center;
+  }
+  header h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 28px; letter-spacing: .5px; }
+  header p { margin: 6px 0 0; color: #c9d3e0; font-size: 15px; }
+
+  .layout {
+    max-width: 1100px;
+    margin: 28px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  nav {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 6px 18px rgba(10,35,66,.08);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mod-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    background: #fff;
+    color: var(--navy);
+    border: 2px solid var(--navy);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s, transform .1s;
+  }
+  .mod-btn .num {
+    flex: none;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: #fff;
+    font-size: 13px;
+    display: grid; place-items: center;
+  }
+  .mod-btn:hover { background: var(--gold); border-color: var(--gold); }
+  .mod-btn:active { transform: scale(.98); }
+  .mod-btn:focus-visible, .copy-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .mod-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: inset 5px 0 0 var(--gold); }
+  .mod-btn.active .num { background: var(--gold); color: var(--navy); }
+
+  main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(10,35,66,.08);
+    overflow: hidden;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line);
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .status { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .status b { color: var(--navy); }
+  .copy-btn {
+    background: var(--navy);
+    color: #fff;
+    border: 2px solid var(--navy);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .copy-btn:hover { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+  .copy-btn.done { background: #1f7a4d; border-color: #1f7a4d; color: #fff; }
+
+  pre#code {
+    margin: 0;
+    padding: 20px;
+    background: #1e1e1e;
+    color: #d4d4d4;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 14.5px;
+    line-height: 1.6;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .body { padding: 18px 20px; }
+  #analogy { margin: 0; font-family: Georgia, serif; font-size: 16.5px; }
+  #output {
+    margin: 0;
+    padding: 18px 20px;
+    background: #f8f9fa;
+    border-left: 6px solid var(--gold);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 14.5px;
+    white-space: pre-wrap;
+    color: #17324d;
+  }
+  #output .err { color: #b42318; }
+
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; margin-top: 18px; }
+    nav { flex-direction: row; flex-wrap: wrap; }
+    .mod-btn { flex: 1 1 calc(50% - 8px); font-size: 14px; }
+    header h1 { font-size: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Global Academy</h1>
+  <p>JavaScript Interactive Learning Module (AP6)</p>
+</header>
+
+<div class="layout">
+  <nav id="nav" aria-label="JavaScript modules"></nav>
+
+  <main>
+    <section class="card">
+      <div class="card-head">
+        <span>Live Source Code</span>
+        <span class="status" id="status">Selected: <b id="statusName"></b></span>
+        <button class="copy-btn" id="copyBtn" type="button">Copy Code</button>
+      </div>
+      <pre id="code"></pre>
+    </section>
+
+    <section class="card">
+      <div class="card-head">Real-World School Analogy</div>
+      <div class="body"><p id="analogy"></p></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">Live Execution Output</div>
+      <div id="output"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+// Each module holds: title, school analogy, and real JavaScript source code.
+// The code string is executed for real, and its console.log output is shown below.
+const modules = [
+  {
+    title: "JavaScript Basics (Variables)",
+    analogy: "A variable is like a student's backpack. The name tag on the backpack never changes (const), but the number of notebooks inside can be updated during the day (let). Each item inside also has a type: a number, a word, a yes/no answer.",
+    code: `// let = value CAN be reassigned
+let notebooksInBag = 4;
+
+// const = value CANNOT be reassigned
+const studentOwner = "Michael Chang";
+
+// Reassignment (allowed for let)
+notebooksInBag = 5;
+
+// Data types
+const grade = 92.5;          // number
+const isPresent = true;      // boolean
+const nickname = null;       // null (intentionally empty)
+let homework;                // undefined (no value yet)
+
+console.log("Owner: " + studentOwner);
+console.log("Notebooks: " + notebooksInBag);
+console.log(typeof studentOwner, typeof grade, typeof isPresent);
+console.log("homework is " + typeof homework);
+console.log("nickname is " + nickname);
+
+// Trying to reassign a const causes an error
+try {
+  studentOwner = "Someone Else";
+} catch (error) {
+  console.log("Error: " + error.message);
+}`
+  },
+  {
+    title: "Objects",
+    analogy: "An object is like a student ID card. It groups related details (name, grade, section) under labels, and it can even do things, like introducing the student. You read a detail by its label, not by its position.",
+    code: `// Object with properties and a method
+const student = {
+  name: "Ana Reyes",
+  grade: 10,
+  subjects: ["Math", "Science"],
+  introduce: function () {
+    return "Hi, I'm " + this.name + " from grade " + this.grade + ".";
+  }
+};
+
+// Dot notation
+console.log(student.name);
+
+// Bracket notation (works with variables too)
+console.log(student["grade"]);
+const key = "subjects";
+console.log(student[key]);
+
+// Add and update properties
+student.section = "Einstein";
+student.grade = 11;
+
+// Call the method
+console.log(student.introduce());
+
+// List all property names
+console.log(Object.keys(student));`
+  },
+  {
+    title: "Arrays",
+    analogy: "An array is like the daily school bus route. The stops are in a numbered order starting at index 0. You can add a new stop (push), rename every stop (map), or keep only the stops you want (filter).",
+    code: `const busRoute = ["Elm Street", "Maple Avenue", "Oak Drive"];
+
+// Access by index (starts at 0)
+console.log(busRoute[0]);
+console.log("Total stops: " + busRoute.length);
+
+// push() adds to the end
+busRoute.push("Pine Road");
+console.log(busRoute);
+
+// map() creates a new array from every item
+const loud = busRoute.map(function (stop) {
+  return stop.toUpperCase();
+});
+console.log(loud);
+
+// filter() keeps only items that pass a test
+const scores = [88, 72, 95, 60];
+const passed = scores.filter(score => score >= 75);
+console.log("Passed: " + passed);`
+  },
+  {
+    title: "Functions",
+    analogy: "A function is like a school bell routine. You give it inputs (parameters), it follows the same steps every time, and it hands back a result (return value). Arrow functions are the short-hand way to write the same routine.",
+    code: `// Function declaration with a default parameter
+function greet(name, greeting = "Good morning") {
+  return greeting + ", " + name + "!";
+}
+
+// "name" is the parameter, "Ana" is the argument
+console.log(greet("Ana"));
+console.log(greet("Ben", "Good afternoon"));
+
+// Arrow function with a return value
+const add = (a, b) => a + b;
+console.log("5 + 3 = " + add(5, 3));
+
+// Arrow function with one parameter
+const square = n => n * n;
+console.log("square(6) = " + square(6));
+
+// Function using an array and a return value
+function average(numbers) {
+  let total = 0;
+  for (let i = 0; i < numbers.length; i++) {
+    total += numbers[i];
+  }
+  return total / numbers.length;
+}
+console.log("Average: " + average([80, 90, 100]));`
+  },
+  {
+    title: "Factory Pattern",
+    analogy: "A factory function is like the ID office that prints student cards. Every card comes out in the same standard format, but each one holds different details. You just ask for a new card; no special keyword (new) is needed.",
+    code: `// Factory function: returns a new standardized object each time
+function createStudent(name, grade) {
+  return {
+    name: name,
+    grade: grade,
+    school: "Global Academy",
+    introduce: function () {
+      return this.name + " (Grade " + this.grade + ") of " + this.school;
+    }
+  };
+}
+
+// Create multiple objects without using "new"
+const student1 = createStudent("Ana Reyes", 10);
+const student2 = createStudent("Michael Chang", 11);
+
+console.log(student1.introduce());
+console.log(student2.introduce());
+
+// Each call makes a separate object
+console.log("Same object? " + (student1 === student2));
+
+// Changing one does not affect the other
+student1.grade = 12;
+console.log(student1.grade + " vs " + student2.grade);`
+  },
+  {
+    title: "Singleton Pattern",
+    analogy: "A singleton is like the school principal. A school has only one principal. No matter how many people ask 'who is the principal?', everyone is pointed to the same person, and a second principal is never created.",
+    code: `// IIFE + closure: "instance" stays private and remembers its value
+const SchoolPrincipal = (function () {
+  let instance;   // holds the one and only object
+
+  function createInstance() {
+    return {
+      name: "Dr. Santos",
+      office: "Main Building",
+      announce: function (message) {
+        return this.name + " says: " + message;
+      }
+    };
+  }
+
+  return {
+    getInstance: function () {
+      if (!instance) {
+        console.log("Creating the one and only instance...");
+        instance = createInstance();
+      }
+      return instance;
+    }
+  };
+})();
+
+const principalA = SchoolPrincipal.getInstance();
+const principalB = SchoolPrincipal.getInstance();
+
+console.log(principalA.announce("Classes start at 7:30 AM."));
+console.log("Same instance? " + (principalA === principalB));`
+  }
+];
+
+const nav = document.getElementById("nav");
+const codeEl = document.getElementById("code");
+const analogyEl = document.getElementById("analogy");
+const outputEl = document.getElementById("output");
+const statusName = document.getElementById("statusName");
+const copyBtn = document.getElementById("copyBtn");
+let currentIndex = 0;
+
+// Turn any value into readable text for the output panel
+function formatValue(value) {
+  if (typeof value === "string") return value;
+  if (typeof value === "object" && value !== null) {
+    try { return JSON.stringify(value); } catch (e) { return String(value); }
+  }
+  return String(value);
+}
+
+// Actually run the module's code and capture console.log output
+function runCode(source) {
+  const lines = [];
+  const fakeConsole = {
+    log: function () {
+      const parts = [];
+      for (let i = 0; i < arguments.length; i++) parts.push(formatValue(arguments[i]));
+      lines.push(parts.join(" "));
+    }
+  };
+  try {
+    new Function("console", source)(fakeConsole);
+  } catch (error) {
+    lines.push("Runtime error: " + error.message);
+  }
+  return lines;
+}
+
+function loadModule(index) {
+  currentIndex = index;
+  const mod = modules[index];
+
+  codeEl.textContent = mod.code;
+  analogyEl.textContent = mod.analogy;
+  statusName.textContent = (index + 1) + ". " + mod.title;
+
+  const lines = runCode(mod.code);
+  outputEl.textContent = lines.map(function (line) { return "> " + line; }).join("\n");
+
+  const buttons = nav.querySelectorAll(".mod-btn");
+  buttons.forEach(function (btn, i) {
+    btn.classList.toggle("active", i === index);
+    btn.setAttribute("aria-pressed", i === index ? "true" : "false");
+  });
+
+  copyBtn.textContent = "Copy Code";
+  copyBtn.classList.remove("done");
+}
+
+// Build the 6 module buttons
+modules.forEach(function (mod, i) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "mod-btn";
+  const num = document.createElement("span");
+  num.className = "num";
+  num.textContent = i + 1;
+  const label = document.createElement("span");
+  label.textContent = mod.title;
+  btn.appendChild(num);
+  btn.appendChild(label);
+  btn.addEventListener("click", function () { loadModule(i); });
+  nav.appendChild(btn);
+});
+
+// Copy Code button
+function showCopied() {
+  copyBtn.textContent = "Copied!";
+  copyBtn.classList.add("done");
+  setTimeout(function () {
+    copyBtn.textContent = "Copy Code";
+    copyBtn.classList.remove("done");
+  }, 1800);
+}
+
+copyBtn.addEventListener("click", function () {
+  const text = modules[currentIndex].code;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(showCopied, fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+  function fallbackCopy() {
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); showCopied(); } catch (e) {}
+    document.body.removeChild(area);
+  }
+});
+
+// Start with the first module selected
+loadModule(0);
+</script>
+</body>
+</html>
